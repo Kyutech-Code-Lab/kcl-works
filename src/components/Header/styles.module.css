@@ -32,3 +32,46 @@
     transition: transform 0.2s ease;
   }
 }
+
+.nav {
+  display: flex;
+  gap: 4px;
+  padding: 4px;
+  border-radius: 16px;
+  background: #244255;
+}
+
+.nav a {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-height: 44px;
+  padding: 0 clamp(5px, 1.4vw, 14px);
+  border-radius: 12px;
+  color: #fff;
+  white-space: nowrap;
+  font-size: clamp(1.2rem, 2vw, 1.6rem);
+  font-weight: 700;
+}
+
+.nav a[aria-current="page"] {
+  background: var(--primary);
+  color: #17334a;
+}
+
+.nav a:focus-visible {
+  outline: 2px solid #fff;
+  outline-offset: -3px;
+}
+
+@media (max-width: 480px) {
+  .header {
+    padding: 0 8px;
+  }
+
+  .header .logo {
+    height: 46px;
+    max-width: 28vw;
+    object-fit: contain;
+  }
+}

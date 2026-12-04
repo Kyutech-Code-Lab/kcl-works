@@ -1,7 +1,7 @@
+import Link from "next/link";
 import CalenderIcon from "@/components/CalenderIcon";
 import ProgramCodeIcon from "@/components/ProgramCodeIcon";
 import Paper from "@/components/ui/Paper";
-import Link from "next/link";
 import styles from "./page.module.css";
 
 export default function Home() {
@@ -46,6 +46,15 @@ export default function Home() {
           </p>
           <Link href="/works" className={styles.button}>
             作品を見る
+          </Link>
+        </Paper>
+        <Paper>
+          <h3 className={styles["card-title"]}>活動実績</h3>
+          <p className={styles["card-body"]}>
+            外部大会や育成プログラムでの学生の挑戦を紹介します。
+          </p>
+          <Link href="/achievements" className={styles.button}>
+            活動実績を見る
           </Link>
         </Paper>
       </div>
