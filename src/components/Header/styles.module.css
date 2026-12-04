@@ -34,6 +34,8 @@
 }
 
 .nav {
+  position: relative;
+  isolation: isolate;
   display: flex;
   gap: 4px;
   padding: 4px;
@@ -42,6 +44,7 @@
 }
 
 .nav a {
+  position: relative;
   display: inline-flex;
   align-items: center;
   justify-content: center;
@@ -59,8 +62,33 @@
   color: #17334a;
 }
 
+.indicator {
+  position: absolute;
+  z-index: -1;
+  inset-block: 4px;
+  border-radius: 12px;
+  background: var(--primary);
+  pointer-events: none;
+  visibility: hidden;
+}
+
+.nav[data-indicator="ready"] .indicator {
+  visibility: visible;
+}
+
+.nav[data-indicator="ready"] a[aria-current="page"] {
+  background: transparent;
+}
+
+.nav[data-moving] a {
+  color: #fff;
+  text-shadow:
+    0 1px 3px #17334a,
+    0 0 2px #17334a;
+}
+
 .nav a:focus-visible {
-  outline: 2px solid #fff;
+  outline: 2px solid currentColor;
   outline-offset: -3px;
 }
 
