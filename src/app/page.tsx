@@ -1,4 +1,5 @@
 import Link from "next/link";
+import AchievementIcon from "@/components/AchievementIcon";
 import CalenderIcon from "@/components/CalenderIcon";
 import ProgramCodeIcon from "@/components/ProgramCodeIcon";
 import Paper from "@/components/ui/Paper";
@@ -49,6 +50,7 @@ export default function Home() {
           </Link>
         </Paper>
         <Paper>
+          <AchievementIcon />
           <h3 className={styles["card-title"]}>活動実績</h3>
           <p className={styles["card-body"]}>
             外部大会や育成プログラムでの学生の挑戦を紹介します。
