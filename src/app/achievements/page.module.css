@@ -1,19 +1,16 @@
 .page {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
   width: min(100%, 1140px);
   margin-inline: auto;
-  padding: 32px clamp(16px, 4vw, 40px) 48px;
+  padding: 0 clamp(16px, 4vw, 40px) 48px;
   color: #223b4c;
-}
-
-.lead {
-  margin: 12px 0 28px;
-  font-size: 1.6rem;
-  line-height: 1.7;
-  text-align: center;
+  scroll-margin-top: 112px;
 }
 
 .preview {
-  margin: 0 0 20px;
+  margin-top: 24px;
   color: #355870;
   font-size: 1.4rem;
   text-align: center;
@@ -21,6 +18,7 @@
 
 .grid {
   display: grid;
+  width: 100%;
   grid-template-columns: repeat(2, minmax(0, 1fr));
   gap: 20px;
 }
@@ -97,8 +95,7 @@
   margin-top: auto;
 }
 
-.links a,
-.pagination a {
+.links a {
   display: inline-flex;
   align-items: center;
   min-height: 44px;
@@ -106,8 +103,7 @@
   text-underline-offset: 3px;
 }
 
-.links a:focus-visible,
-.pagination a:focus-visible {
+.links a:focus-visible {
   outline: 2px solid #244255;
   outline-offset: 3px;
 }
@@ -118,20 +114,6 @@
   background: #fff;
   text-align: center;
   font-size: 1.6rem;
-}
-
-.pagination {
-  display: flex;
-  flex-wrap: wrap;
-  align-items: center;
-  justify-content: center;
-  gap: 8px 16px;
-  margin-top: 24px;
-  font-size: 1.4rem;
-}
-
-.unavailable {
-  color: #526675;
 }
 
 @media (max-width: 720px) {

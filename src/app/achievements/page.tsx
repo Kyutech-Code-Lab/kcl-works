@@ -3,6 +3,7 @@ import Image from "next/image";
 import Link from "next/link";
 import { redirect } from "next/navigation";
 import PageTitle from "@/components/ui/PageTitle";
+import Pagination from "@/components/ui/Pagination";
 import {
   type Achievement,
   achievementsPageSize,
@@ -116,14 +117,8 @@ export default async function AchievementsPage({
   if (data && current > pages) redirect(pageHref(pages));
 
   return (
-    <main className={styles.page}>
-      <PageTitle title="活動実績" />
-      <p className={styles.lead}>
-        KCLメンバーの外部コンテストやハッカソン、育成プログラムでの挑戦を紹介します。
-      </p>
-      {preview && (
-        <p className={styles.preview}>ローカルプレビュー（下書きを含む）</p>
-      )}
+    <main className={styles.page} id="achievements-list">
+      <PageTitle title="Achievements" />
       {data === null ? (
         <p className={styles.state}>
           {preview
@@ -142,25 +137,15 @@ export default async function AchievementsPage({
         </div>
       )}
       {pages > 1 && (
-        <nav className={styles.pagination} aria-label="活動実績のページ送り">
-          {current > 1 ? (
-            <Link href={pageHref(current - 1)} prefetch={false}>
-              前のページ
-            </Link>
-          ) : (
-            <span className={styles.unavailable}>前のページ</span>
-          )}
-          <span aria-current="page">
-            {current} / {pages}
-          </span>
-          {current < pages ? (
-            <Link href={pageHref(current + 1)} prefetch={false}>
-              次のページ
-            </Link>
-          ) : (
-            <span className={styles.unavailable}>次のページ</span>
-          )}
-        </nav>
+        <Pagination
+          label="活動実績のページ送り"
+          currentPage={current}
+          totalPages={pages}
+          pageHref={(page) => `${pageHref(page)}#achievements-list`}
+        />
+      )}
+      {preview && (
+        <p className={styles.preview}>ローカルプレビュー（下書きを含む）</p>
       )}
     </main>
   );
