@@ -31,3 +31,11 @@ node scripts/achievements-to-csv.mjs /path/to/achievements.json > /path/to/achie
 CSV インポートは必ず「下書き中」で実行し、件数を照合します。再インポートで既存 ID を更新せず、公開前に KCL との関連、結果の根拠、掲載許可を確認してください。結果の原文に順位や認定が混ざっていても機械的には分割しません。写真や作品の参照は確認できたものだけ追加します。
 
 [CSV インポート手順](https://document.microcms.io/manual/csv-import)
+
+## ローカルで下書き一覧を確認
+
+1. microCMS の API キー設定で `achievements` だけの「GET」と「下書きコンテンツの全取得」を許可した、プレビュー専用キーを用意します。既存の公開用キーには権限を追加しません。[API キーの権限設定](https://document.microcms.io/content-api/x-microcms-api-key)
+2. リポジトリ直下の Git 管理外ファイル `.env.development.local` に `MICROCMS_ACHIEVEMENTS_DRAFT_API_KEY=...` を設定します。既存の `.env` や本番環境には追加しません。キーを共有・コミットしないでください。
+3. `npm run dev -- --webpack --hostname 127.0.0.1 --port 3217` で開発サーバーを起動または再起動し、同じ端末から `http://127.0.0.1:3217/achievements` を開きます。既に同じポートで開発サーバーを起動している場合は、そのサーバーを再起動します。
+
+「ローカルプレビュー（下書きを含む）」が表示されます。通常の公開データと同じ並び・ページ送りです。キー未設定時と本番実行時は公開済みのデータのみ取得します。プレビュー用キーを設定した開発サーバーは、ポート転送や公開トンネルで共有しないでください。

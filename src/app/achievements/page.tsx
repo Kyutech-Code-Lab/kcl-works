@@ -7,6 +7,7 @@ import {
   type Achievement,
   achievementsPageSize,
   getAchievementsPage,
+  isAchievementsDraftPreviewEnabled,
 } from "@/lib/achievements";
 import dateFormatter from "@/lib/dateFormater";
 import styles from "./page.module.css";
@@ -107,6 +108,7 @@ export default async function AchievementsPage({
     redirect(pageHref(1));
   }
   const current = Number(requested ?? 1);
+  const preview = isAchievementsDraftPreviewEnabled();
   const data = await getAchievementsPage(current).catch(() => null);
   const pages = data
     ? Math.max(1, Math.ceil(data.totalCount / achievementsPageSize))
@@ -119,9 +121,14 @@ export default async function AchievementsPage({
       <p className={styles.lead}>
         KCLメンバーの外部コンテストやハッカソン、育成プログラムでの挑戦を紹介します。
       </p>
+      {preview && (
+        <p className={styles.preview}>ローカルプレビュー（下書きを含む）</p>
+      )}
       {data === null ? (
         <p className={styles.state}>
-          活動実績を取得できませんでした。時間をおいて再読み込みしてください。
+          {preview
+            ? "下書きを取得できませんでした。プレビュー用キーの権限を確認してください。"
+            : "活動実績を取得できませんでした。時間をおいて再読み込みしてください。"}
         </p>
       ) : data.contents.length === 0 ? (
         <p className={styles.state}>
