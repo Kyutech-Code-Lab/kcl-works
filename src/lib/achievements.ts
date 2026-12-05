@@ -23,8 +23,6 @@ export interface Achievement extends MicroCMSListContent {
   relatedWorks?: { id: string; title: string }[];
 }
 
-export const achievementsPageSize = 12;
-
 function getDraftPreviewKey() {
   return process.env.NODE_ENV === "development"
     ? process.env.MICROCMS_ACHIEVEMENTS_DRAFT_API_KEY?.trim()
@@ -35,7 +33,7 @@ export function isAchievementsDraftPreviewEnabled() {
   return Boolean(getDraftPreviewKey());
 }
 
-export function getAchievementsPage(page: number) {
+export function getAchievements() {
   const draftKey = getDraftPreviewKey();
   const serviceDomain = process.env.MICROCMS_SERVICE_DOMAIN;
   const listClient =
@@ -45,13 +43,10 @@ export function getAchievementsPage(page: number) {
           apiKey: draftKey,
         })
       : client;
-  const offset = (page - 1) * achievementsPageSize;
-  return listClient.getList<Achievement>({
+  return listClient.getAllContents<Achievement>({
     endpoint: "achievements",
     customRequestInit: draftKey ? { cache: "no-store" } : undefined,
     queries: {
-      limit: achievementsPageSize,
-      offset: offset <= 2_147_483_647 ? offset : 0,
       orders: "-date,-createdAt",
       depth: 1,
       fields:

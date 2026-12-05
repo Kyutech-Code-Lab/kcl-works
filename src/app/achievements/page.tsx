@@ -1,26 +1,21 @@
 import type { Metadata } from "next";
 import Image from "next/image";
 import Link from "next/link";
-import { redirect } from "next/navigation";
 import PageTitle from "@/components/ui/PageTitle";
-import Pagination from "@/components/ui/Pagination";
 import {
   type Achievement,
-  achievementsPageSize,
-  getAchievementsPage,
+  getAchievements,
   isAchievementsDraftPreviewEnabled,
 } from "@/lib/achievements";
 import dateFormatter from "@/lib/dateFormater";
 import styles from "./page.module.css";
+import TimelineMotion from "./TimelineMotion";
 
 export const metadata: Metadata = {
   title: "活動実績 | KCL Works",
   description: "KCLメンバーの外部大会や育成プログラムでの挑戦を紹介します。",
 };
 export const revalidate = 60;
-
-const pageHref = (page: number) =>
-  page === 1 ? "/achievements" : `/achievements?page=${page}`;
 
 function publicSourceUrl(value?: string) {
   if (!value) return null;
@@ -34,15 +29,73 @@ function publicSourceUrl(value?: string) {
   }
 }
 
-function AchievementCard({ entry }: { entry: Achievement }) {
+function AchievementTimeline({ entries }: { entries: Achievement[] }) {
+  const years = new Map<string, Map<string, Achievement[]>>();
+  for (const entry of entries) {
+    const [year, month] = dateFormatter(entry.date).split("/");
+    if (!years.has(year)) years.set(year, new Map());
+    const months = years.get(year);
+    if (!months) continue;
+    const group = months.get(month);
+    if (group) group.push(entry);
+    else months.set(month, [entry]);
+  }
+
+  return (
+    <TimelineMotion>
+      {years.size > 1 && (
+        <nav className={styles.yearNav} aria-label="年で移動">
+          {[...years.keys()].map((year) => (
+            <a key={year} href={`#year-${year}`}>
+              {year}年
+            </a>
+          ))}
+        </nav>
+      )}
+      <div className={styles.archive}>
+        {[...years].map(([year, months]) => (
+          <section
+            key={year}
+            className={styles.year}
+            aria-labelledby={`year-${year}`}
+          >
+            <h2 className={styles.yearLabel} id={`year-${year}`} tabIndex={-1}>
+              {year}
+              <span>年</span>
+            </h2>
+            {[...months].map(([month, group]) => (
+              <div key={month} className={styles.month}>
+                <h3 className={styles.monthLabel} id={`month-${year}-${month}`}>
+                  {Number(month)}月
+                </h3>
+                <ol className={styles.monthEntries}>
+                  {group.map((entry) => (
+                    <li key={entry.id} data-timeline-slot="">
+                      <AchievementEntry entry={entry} />
+                    </li>
+                  ))}
+                </ol>
+              </div>
+            ))}
+          </section>
+        ))}
+      </div>
+    </TimelineMotion>
+  );
+}
+
+function AchievementEntry({ entry }: { entry: Achievement }) {
   const source = publicSourceUrl(entry.sourceUrl);
   const works = entry.relatedWorks?.filter((work) => work.id && work.title);
   const results = entry.results?.filter((result) => result.name?.trim());
 
   return (
     <article
-      className={styles.card}
-      aria-labelledby={`achievement-${entry.id}`}
+      className={styles.entry}
+      data-timeline-card=""
+      id={`achievement-${entry.id}`}
+      tabIndex={-1}
+      aria-labelledby={`achievement-title-${entry.id}`}
     >
       {entry.thumbnail && entry.thumbnailAlt?.trim() && (
         <div className={styles.image}>
@@ -50,7 +103,7 @@ function AchievementCard({ entry }: { entry: Achievement }) {
             src={entry.thumbnail.url}
             alt={entry.thumbnailAlt}
             fill
-            sizes="(max-width: 720px) 100vw, 520px"
+            sizes="(max-width: 520px) 100vw, 280px"
           />
         </div>
       )}
@@ -59,9 +112,9 @@ function AchievementCard({ entry }: { entry: Achievement }) {
         <time dateTime={entry.date}>{dateFormatter(entry.date)}</time>
       </div>
       <p className={styles.event}>{entry.event}</p>
-      <h2 className={styles.name} id={`achievement-${entry.id}`}>
+      <h4 className={styles.name} id={`achievement-title-${entry.id}`}>
         {entry.displayName}
-      </h2>
+      </h4>
       {entry.description && (
         <p className={styles.description}>{entry.description}</p>
       )}
@@ -96,25 +149,9 @@ function AchievementCard({ entry }: { entry: Achievement }) {
   );
 }
 
-export default async function AchievementsPage({
-  searchParams,
-}: {
-  searchParams: Promise<{ page?: string | string[] }>;
-}) {
-  const { page: requested } = await searchParams;
-  if (
-    requested !== undefined &&
-    (typeof requested !== "string" || !/^[1-9][0-9]*$/.test(requested))
-  ) {
-    redirect(pageHref(1));
-  }
-  const current = Number(requested ?? 1);
+export default async function AchievementsPage() {
   const preview = isAchievementsDraftPreviewEnabled();
-  const data = await getAchievementsPage(current).catch(() => null);
-  const pages = data
-    ? Math.max(1, Math.ceil(data.totalCount / achievementsPageSize))
-    : 1;
-  if (data && current > pages) redirect(pageHref(pages));
+  const data = await getAchievements().catch(() => null);
 
   return (
     <main className={styles.page} id="achievements-list">
@@ -125,24 +162,12 @@ export default async function AchievementsPage({
             ? "下書きを取得できませんでした。プレビュー用キーの権限を確認してください。"
             : "活動実績を取得できませんでした。時間をおいて再読み込みしてください。"}
         </p>
-      ) : data.contents.length === 0 ? (
+      ) : data.length === 0 ? (
         <p className={styles.state}>
           現在、掲載されている活動実績はありません。
         </p>
       ) : (
-        <div className={styles.grid}>
-          {data.contents.map((entry) => (
-            <AchievementCard key={entry.id} entry={entry} />
-          ))}
-        </div>
-      )}
-      {pages > 1 && (
-        <Pagination
-          label="活動実績のページ送り"
-          currentPage={current}
-          totalPages={pages}
-          pageHref={(page) => `${pageHref(page)}#achievements-list`}
-        />
+        <AchievementTimeline entries={data} />
       )}
       {preview && (
         <p className={styles.preview}>ローカルプレビュー（下書きを含む）</p>
